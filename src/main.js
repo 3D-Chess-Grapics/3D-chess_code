@@ -1,22 +1,22 @@
 import { Renderer } from './renderer.js';
+import { createBoard, drawBoard } from './board.js';
+import { lookAt, multiply, perspective } from './math.js';
 
 const canvas = document.querySelector('canvas');
 const status = document.querySelector('#status');
 try {
   const renderer = new Renderer(canvas);
-  const triangle = renderer.createMesh([-0.53, -0.46, 0, 0.53, -0.46, 0, 0, 0.58, 0]);
+  const board = createBoard(renderer);
+
   const draw = () => {
     const aspect = renderer.beginFrame();
-    renderer.draw(triangle, [
-      1 / aspect, 0, 0, 0,
-      0, 1, 0, 0,
-      0, 0, 1, 0,
-      0, 0, 0, 1
-    ], [0.89, 0.73, 0.43]);
+    const pv = multiply(perspective(Math.PI / 4, aspect, 0.1, 100), lookAt([0, 8.6, 10.9], [0, 0.15, 0]));
+    drawBoard(renderer, board, pv);
+  
   };
   new ResizeObserver(draw).observe(canvas);
   draw();
-  status.textContent = '삼각형 출력 · WebGL 및 깊이 검사 활성화';
+  status.textContent = '64칸 · a1은 백 시점 왼쪽 아래의 어두운 칸';
 } catch (error) {
   status.textContent = error.message;
   console.error(error);
