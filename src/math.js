@@ -37,3 +37,29 @@ export function lookAt(eye, target) {
     -dot(x, eye), -dot(y, eye), -dot(z, eye), 1
   ]);
 }
+
+export function transform(matrix, vector) {
+  return vector.map((_, row) => vector.reduce((sum, value, col) => sum + matrix[col * 4 + row] * value, 0));
+}
+
+// Row-reduce [M | I], then convert the inverse back to column-major order.
+export function inverse(matrix) {
+  const rows = Array.from({ length: 4 }, (_, row) =>
+    Array.from({ length: 8 }, (_, col) => col < 4 ? matrix[col * 4 + row] : Number(col - 4 === row)));
+  for (let col = 0; col < 4; col++) {
+    let pivot = col;
+    for (let row = col + 1; row < 4; row++) {
+      if (Math.abs(rows[row][col]) > Math.abs(rows[pivot][col])) pivot = row;
+    }
+    if (Math.abs(rows[pivot][col]) < 1e-10) return null;
+    [rows[col], rows[pivot]] = [rows[pivot], rows[col]];
+    const divisor = rows[col][col];
+    rows[col] = rows[col].map(value => value / divisor);
+    for (let row = 0; row < 4; row++) {
+      if (row === col) continue;
+      const factor = rows[row][col];
+      rows[row] = rows[row].map((value, index) => value - factor * rows[col][index]);
+    }
+  }
+  return Array.from({ length: 16 }, (_, i) => rows[i % 4][4 + Math.floor(i / 4)]);
+}
