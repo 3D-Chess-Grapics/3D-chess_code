@@ -1,25 +1,27 @@
 import { Renderer } from './renderer.js';
 import { createBoard, drawBoard } from './board.js';
-import { lookAt, multiply, perspective } from './math.js';
+import { Camera, bindCameraControls } from './camera.js';
 import { createPieceMeshes } from './meshes.js';
 import { drawPieces, initialPieces } from './pieces.js';
 
 const canvas = document.querySelector('canvas');
 const status = document.querySelector('#status');
+
 try {
   const renderer = new Renderer(canvas);
   const board = createBoard(renderer);
-  const pieces = initialPieces();
   const meshes = createPieceMeshes(renderer);
+  const pieces = initialPieces();
+  const camera = new Camera();
   const draw = () => {
-    const aspect = renderer.beginFrame();
-    const pv = multiply(perspective(Math.PI / 4, aspect, 0.1, 100), lookAt([0, 8.6, 10.9], [0, 0.15, 0]));
+    const pv = camera.update(renderer.beginFrame());
     drawBoard(renderer, board, pv);
     drawPieces(renderer, meshes, pieces, pv);
+    status.textContent = (camera.side === 'white' ? '백' : '흑') + ' 시점 · 카메라 거리 ' + camera.distance.toFixed(1);
   };
+  bindCameraControls(canvas, document.querySelectorAll('[data-view]'), camera, draw);
   new ResizeObserver(draw).observe(canvas);
   draw();
-  status.textContent = '6종 기물 · 백 16개 / 흑 16개';
 } catch (error) {
   status.textContent = error.message;
   console.error(error);

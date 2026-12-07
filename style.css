@@ -8,3 +8,11 @@ p { margin: 0; }
 #summary { color: #c2ccd7; }
 canvas { display: block; width: 100%; height: clamp(350px, 72vh, 760px); background: #202b38; border-radius: 10px; }
 #status { margin-top: 12px; min-height: 1.6rem; color: #e5c991; }
+header h1 + p { margin-top: 5px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; }
+button { border: 1px solid #627083; background: #202b38; color: inherit; font: inherit; padding: 7px 14px; border-radius: 7px; cursor: pointer; }
+button[aria-pressed="true"] { color: #20232a; background: #e5c991; border-color: #e5c991; }
+button:focus-visible { outline: 2px solid #f3f1e9; outline-offset: 3px; }
+.details { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; margin-top: 12px; }
+.details #status { margin: 0; }
+#help { color: #c2ccd7; }

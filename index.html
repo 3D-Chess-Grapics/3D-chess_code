@@ -10,9 +10,18 @@
 </head>
 <body>
   <main>
-    <header><h1>WebGL 3D 체스</h1><p id="summary">3단계 · 여섯 가지 기물 메시</p></header>
-    <canvas aria-label="WebGL 렌더링 화면"></canvas>
-    <p id="status" role="status">WebGL 초기화 중</p>
+    <header>
+      <div><h1>WebGL 3D 체스</h1><p id="summary">원근 투영 · 백·흑 카메라 전환</p></div>
+      <div class="controls" role="group" aria-label="카메라 시점">
+        <button type="button" data-view="white" aria-pressed="true">백 시점</button>
+        <button type="button" data-view="black" aria-pressed="false">흑 시점</button>
+      </div>
+    </header>
+    <canvas aria-label="3D 체스판"></canvas>
+    <div class="details">
+      <p id="status" role="status">WebGL 초기화 중</p>
+      <p id="help">마우스 휠로 확대·축소</p>
+    </div>
   </main>
 </body>
 </html>
