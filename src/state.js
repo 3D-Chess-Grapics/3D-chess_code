@@ -2,6 +2,7 @@ import { BOARD_SIZE, inside } from './board.js';
 import { initialPieces } from './pieces.js';
 
 export const sideName = color => color === 'white' ? '백' : '흑';
+export const oppositeSide = color => color === 'white' ? 'black' : 'white';
 
 export class GameState {
   constructor(pieces = initialPieces(), turn = 'white') {
@@ -23,13 +24,14 @@ export class GameState {
     const piece = this.at(from);
     const occupant = this.at(to);
     if (!piece || piece.id !== id || piece.color !== this.turn ||
-        !inside(to) || (occupant?.id ?? null) !== captureId) return false;
+        !inside(to) || (occupant?.id ?? null) !== captureId ||
+        occupant?.color === piece.color || occupant?.type === 'king') return false;
 
     this.board[from.row][from.col] = null;
     this.board[to.row][to.col] = id;
     Object.assign(piece, to);
     if (captureId) this.pieces.delete(captureId);
-    this.turn = this.turn === 'white' ? 'black' : 'white';
+    this.turn = oppositeSide(this.turn);
     return true;
   }
 }

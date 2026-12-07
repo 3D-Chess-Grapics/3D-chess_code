@@ -1,15 +1,17 @@
 import { sampleMove } from './animation.js';
 import { sameSquare, squareName } from './board.js';
-import { moveError } from './rules.js';
-import { GameState, sideName } from './state.js';
+import { moveError, positionStatus } from './rules.js';
+import { GameState, oppositeSide, sideName } from './state.js';
 
 export class Controller {
   game = new GameState();
+  position = positionStatus(this.game);
   selected = null;
   pending = null;
   message = '움직일 백 기물을 선택하세요.';
 
   get phase() {
+    if (this.ended) return 'ENDED';
     if (this.pending) return 'ANIMATING';
     return this.selected ? 'SELECTED' : 'IDLE';
   }
@@ -22,8 +24,25 @@ export class Controller {
     return sideName(this.game.turn) + ' 차례';
   }
 
+  get ended() {
+    return this.position.kind === 'checkmate' || this.position.kind === 'stalemate';
+  }
+
+  get status() {
+    switch (this.position.kind) {
+      case 'checkmate':
+        return '체크메이트 · ' + sideName(oppositeSide(this.game.turn)) + ' 승리';
+      case 'stalemate':
+        return '스테일메이트 · 무승부';
+      case 'check':
+        return this.turnLabel + ' · 체크 · ' + this.message;
+      default:
+        return this.turnLabel + ' · ' + this.message;
+    }
+  }
+
   click(square, now, duration) {
-    if (!square || this.pending) return;
+    if (!square || this.pending || this.ended) return;
     if (this.selected && sameSquare(this.selected, square)) {
       this.selected = null;
       this.message = '선택을 취소했습니다.';
@@ -61,6 +80,7 @@ export class Controller {
     if (!motion.done) return motion;
     const { from, to, captureId } = this.pending;
     const committed = this.game.commit(this.pending);
+    if (committed) this.position = positionStatus(this.game);
     this.pending = null;
     this.selected = null;
     this.message = committed

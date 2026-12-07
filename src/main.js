@@ -23,11 +23,12 @@ try {
   function redraw(time = performance.now()) {
     const motion = controller.advance(time);
     const pv = camera.update(renderer.beginFrame());
-    drawBoard(renderer, board, pv, controller.selected);
+    drawBoard(renderer, board, pv, controller.selected, controller.position.king);
     drawPieces(renderer, meshes, controller.pieces, pv, motion);
     drawCoordinates(pv, camera.side);
-    const message = controller.turnLabel + ' · ' + controller.message;
+    const message = controller.status;
     if (status.textContent !== message) status.textContent = message;
+    status.dataset.position = controller.position.kind;
     canvas.dataset.phase = controller.phase;
     if (controller.pending && frame === null) frame = requestAnimationFrame(tick);
   }

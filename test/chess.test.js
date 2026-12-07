@@ -6,7 +6,7 @@ import { Controller } from '../src/controller.js';
 import { transform } from '../src/math.js';
 import { pickSquare } from '../src/picking.js';
 import { initialPieces } from '../src/pieces.js';
-import { moveError } from '../src/rules.js';
+import { moveError, positionStatus } from '../src/rules.js';
 import { GameState } from '../src/state.js';
 
 const sq = name => ({ row: Number(name[1]) - 1, col: 'abcdefgh'.indexOf(name[0]) });
@@ -136,4 +136,68 @@ test('selection, lock, atomic turn change and piece removal', () => {
   assert.equal(c.game.at(sq('e4')), null);
   assert.equal(c.game.at(sq('d5')).color, 'white');
   assert.equal(c.phase, 'IDLE');
+});
+
+test('a pinned piece cannot expose its king and a check can be blocked or captured', () => {
+  const pinned = new GameState([
+    piece('wk','king','white','e1'), piece('wr','rook','white','e2'),
+    piece('bk','king','black','a8'), piece('br','rook','black','e8')
+  ]);
+  assert.match(move(pinned, 'e2', 'd2'), /킹이 공격/);
+  assert.equal(move(pinned, 'e2', 'e3'), null);
+  assert.equal(move(pinned, 'e2', 'e8'), null);
+  assert.equal(pinned.at(sq('e2')).id, 'wr');
+  assert.equal(pinned.at(sq('e8')).id, 'br');
+
+  const checked = new GameState([
+    piece('wk','king','white','e1'), piece('wr','rook','white','a2'),
+    piece('bk','king','black','a8'), piece('br','rook','black','e8')
+  ]);
+  assert.equal(positionStatus(checked).kind, 'check');
+  assert.match(move(checked, 'a2', 'b2'), /킹이 공격/);
+  assert.equal(move(checked, 'a2', 'e2'), null);
+  assert.match(move(checked, 'a2', 'a8'), /상대 킹/);
+});
+
+test('pawn attacks and king adjacency apply even when the target starts empty', () => {
+  const game = new GameState([
+    piece('wk','king','white','e4'), piece('bk','king','black','g6'),
+    piece('bp','pawn','black','e6')
+  ]);
+  assert.match(move(game, 'e4', 'd5'), /킹이 공격/);
+  assert.equal(move(game, 'e4', 'e5'), null);
+  assert.match(move(game, 'e4', 'f5'), /킹이 공격/);
+  const kings = new GameState([
+    piece('wk','king','white','e4'), piece('bk','king','black','g6')
+  ]);
+  assert.match(move(kings, 'e4', 'f5'), /킹이 공격/);
+});
+
+test('checkmate is committed after animation and permanently locks board input', () => {
+  const controller = new Controller();
+  for (const [index, [from, to]] of [['f2','f3'],['e7','e5'],['g2','g4'],['d8','h4']].entries()) {
+    const time = index * 1000;
+    click(controller, from, time);
+    click(controller, to, time + 1);
+    assert.equal(controller.phase, 'ANIMATING');
+    assert.equal(controller.position.kind, 'playing');
+    controller.advance(time + 401);
+  }
+  assert.equal(controller.phase, 'ENDED');
+  assert.equal(controller.position.kind, 'checkmate');
+  assert.equal(controller.position.king.id, 'white-back-4');
+  assert.equal(controller.status, '체크메이트 · 흑 승리');
+  click(controller, 'a2', 5000);
+  click(controller, 'a3', 5001);
+  assert.ok(controller.game.at(sq('a2')));
+  assert.equal(controller.selected, null);
+  assert.equal(controller.pending, null);
+});
+
+test('stalemate is a draw when the king is safe and every move is illegal', () => {
+  const cornerPieces = [piece('bk','king','black','a8'), piece('wk','king','white','c6')];
+  const stalemate = new GameState([...cornerPieces, piece('wq','queen','white','b6')], 'black');
+  assert.deepEqual(positionStatus(stalemate), { kind: 'stalemate', king: null });
+  const mate = new GameState([...cornerPieces, piece('wq','queen','white','b7')], 'black');
+  assert.equal(positionStatus(mate).kind, 'checkmate');
 });
