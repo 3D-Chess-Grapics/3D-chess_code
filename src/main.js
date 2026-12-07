@@ -23,7 +23,7 @@ try {
     const pv = camera.update(renderer.beginFrame());
     drawBoard(renderer, board, pv, controller.selected);
     drawPieces(renderer, meshes, controller.pieces, pv, motion);
-    status.textContent = controller.message;
+    status.textContent = controller.turnLabel + ' · ' + controller.message;
     canvas.dataset.phase = controller.phase;
     if (controller.pending && frame === null) frame = requestAnimationFrame(tick);
   }
