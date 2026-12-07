@@ -1,10 +1,11 @@
-import { Renderer } from './renderer.js';
-import { createBoard, drawBoard, squareName } from './board.js';
+import { MOVE_DURATION } from './animation.js';
+import { createBoard, drawBoard } from './board.js';
 import { Camera, bindCameraControls } from './camera.js';
-import { createPieceMeshes } from './meshes.js';
-import { drawPieces, initialPieces } from './pieces.js';
-
+import { Controller } from './controller.js';
 import { bindBoardInput } from './input.js';
+import { createPieceMeshes } from './meshes.js';
+import { drawPieces } from './pieces.js';
+import { Renderer } from './renderer.js';
 
 const canvas = document.querySelector('canvas');
 const status = document.querySelector('#status');
@@ -13,22 +14,32 @@ try {
   const renderer = new Renderer(canvas);
   const board = createBoard(renderer);
   const meshes = createPieceMeshes(renderer);
-  const pieces = initialPieces();
   const camera = new Camera();
-  let chosen = null;
-  const draw = () => {
+  const controller = new Controller();
+  let frame = null;
+
+  function redraw(time = performance.now()) {
+    const motion = controller.advance(time);
     const pv = camera.update(renderer.beginFrame());
-    drawBoard(renderer, board, pv, chosen);
-    drawPieces(renderer, meshes, pieces, pv);
-    status.textContent = chosen ? '선택한 칸 ' + squareName(chosen) : '체스판의 칸을 클릭하세요.';
-  };
-  bindCameraControls(canvas, document.querySelectorAll('[data-view]'), camera, draw);
+    drawBoard(renderer, board, pv, controller.selected);
+    drawPieces(renderer, meshes, controller.pieces, pv, motion);
+    status.textContent = controller.message;
+    canvas.dataset.phase = controller.phase;
+    if (controller.pending && frame === null) frame = requestAnimationFrame(tick);
+  }
+
+  function tick(time) {
+    frame = null;
+    redraw(time);
+  }
+
+  bindCameraControls(canvas, document.querySelectorAll('[data-view]'), camera, () => redraw());
   bindBoardInput(canvas, camera, square => {
-    chosen = square;
-    draw();
+    controller.click(square, performance.now(), MOVE_DURATION);
+    redraw();
   });
-  new ResizeObserver(draw).observe(canvas);
-  draw();
+  new ResizeObserver(() => redraw()).observe(canvas);
+  redraw();
 } catch (error) {
   status.textContent = error.message;
   console.error(error);
