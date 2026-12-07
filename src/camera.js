@@ -3,7 +3,7 @@ import { lookAt, multiply, normalize, perspective } from './math.js';
 export const MIN_DISTANCE = 8.7;
 export const MAX_DISTANCE = 23;
 const DEFAULT_DISTANCE = 12.3;
-const TARGET = [0, 0.25, 0];
+const TARGET = [0, -0.28, 0];
 const WHITE_DIRECTION = normalize([2.4, 9.6, 11.4]);
 
 export class Camera {

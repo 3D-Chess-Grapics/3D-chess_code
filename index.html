@@ -11,16 +11,19 @@
 <body>
   <main>
     <header>
-      <div><h1>WebGL 3D 체스</h1><p id="summary">기본 이동 규칙 · 턴 교대와 잡기</p></div>
+      <div><h1>WebGL 3D 체스</h1><p id="summary">로컬 2인 · 기본 이동 규칙</p></div>
       <div class="controls" role="group" aria-label="카메라 시점">
         <button type="button" data-view="white" aria-pressed="true">백 시점</button>
         <button type="button" data-view="black" aria-pressed="false">흑 시점</button>
       </div>
     </header>
-    <canvas aria-label="3D 체스판"></canvas>
+    <div class="board-view">
+      <canvas aria-label="3D 체스판" aria-describedby="help"></canvas>
+      <div class="coordinates" aria-hidden="true"></div>
+    </div>
     <div class="details">
       <p id="status" role="status">WebGL 초기화 중</p>
-      <p id="help">기물의 바닥 칸과 도착 칸을 차례로 클릭 · 휠로 확대·축소</p>
+      <p id="help">기물의 바닥 칸과 도착 칸을 클릭 · 휠로 줌</p>
     </div>
   </main>
 </body>

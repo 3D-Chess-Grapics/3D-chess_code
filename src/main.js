@@ -1,6 +1,7 @@
 import { MOVE_DURATION } from './animation.js';
 import { createBoard, drawBoard } from './board.js';
 import { Camera, bindCameraControls } from './camera.js';
+import { createCoordinates } from './coordinates.js';
 import { Controller } from './controller.js';
 import { bindBoardInput } from './input.js';
 import { createPieceMeshes } from './meshes.js';
@@ -16,6 +17,7 @@ try {
   const meshes = createPieceMeshes(renderer);
   const camera = new Camera();
   const controller = new Controller();
+  const drawCoordinates = createCoordinates(document.querySelector('.coordinates'));
   let frame = null;
 
   function redraw(time = performance.now()) {
@@ -23,7 +25,9 @@ try {
     const pv = camera.update(renderer.beginFrame());
     drawBoard(renderer, board, pv, controller.selected);
     drawPieces(renderer, meshes, controller.pieces, pv, motion);
-    status.textContent = controller.turnLabel + ' · ' + controller.message;
+    drawCoordinates(pv, camera.side);
+    const message = controller.turnLabel + ' · ' + controller.message;
+    if (status.textContent !== message) status.textContent = message;
     canvas.dataset.phase = controller.phase;
     if (controller.pending && frame === null) frame = requestAnimationFrame(tick);
   }

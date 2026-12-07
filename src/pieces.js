@@ -20,8 +20,9 @@ const colors = { white: [0.99, 0.91, 0.72], black: [0.38, 0.55, 0.68] };
 export function drawPieces(renderer, meshes, pieces, pv, motion = null) {
   for (const piece of pieces) {
     const position = motion?.id === piece.id ? motion.position : squareCenter(piece);
-    const facing = piece.color === 'white' ? 1 : -1;
-    const mvp = multiply(pv, model(...position, facing, 1, facing));
+    const facing = piece.color === 'white' ? 0 : Math.PI;
+    const yaw = facing + (piece.type === 'knight' ? Math.PI / 4 : 0);
+    const mvp = multiply(pv, model(...position, 1, 1, 1, yaw));
     for (const {mesh, shade} of meshes[piece.type]) {
       renderer.draw(mesh, mvp, colors[piece.color].map(channel => channel * shade));
     }

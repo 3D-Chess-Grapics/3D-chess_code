@@ -31,7 +31,7 @@ function box(x, y, z, width, height, depth) {
 }
 
 function knightHead() {
-  // Convex side outline in (Z, Y), extruded along X.
+  // Side outline in (Z, Y), extruded along X.
   const outline = [[-0.14,0.3],[0.19,0.36],[0.2,0.82],[0.11,1.02],[-0.15,0.91],[-0.31,0.72],[-0.29,0.62],[-0.15,0.59]];
   const verticesAt = x => outline.map(([z,y]) => [x,y,z]);
   const left = verticesAt(-0.145);
@@ -39,7 +39,9 @@ function knightHead() {
   const sides = [];
   const rim = [];
   for (let i = 1; i < outline.length - 1; i++) {
-    sides.push(...left[0], ...left[i], ...left[i+1], ...right[0], ...right[i], ...right[i+1]);
+    const a = (i + 2) % outline.length;
+    const b = (i + 3) % outline.length;
+    sides.push(...left[2], ...left[a], ...left[b], ...right[2], ...right[a], ...right[b]);
   }
   for (let i = 0; i < outline.length; i++) {
     const n = (i + 1) % outline.length;
@@ -70,7 +72,7 @@ export function createPieceMeshes(renderer) {
     pawn: lathe(pawn),
     rook: [...lathe(rook), ...rookTop],
     knight: [...lathe([...base,[0.28,0.22],[0.34,0.18],[0.34,0]]), ...knightHead()],
-    bishop: [...lathe(bishop), box(0, 1.14, 0, 0.09, 0.08, 0.09)],
+    bishop: [...lathe(bishop), box(-0.015, 1.14, 0, 0.085, 0.07, 0.085)],
     queen: [...lathe(queen), ...crown],
     king: [...lathe(king), box(0, 1.1, 0, 0.105, 0.35, 0.11), box(0, 1.26, 0, 0.32, 0.095, 0.11)]
   };

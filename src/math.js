@@ -9,8 +9,15 @@ export function multiply(a, b) {
   return result;
 }
 
-export function model(x, y, z, sx = 1, sy = 1, sz = 1) {
-  return new Float32Array([sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, sz, 0, x, y, z, 1]);
+export function model(x, y, z, sx = 1, sy = 1, sz = 1, yaw = 0) {
+  const cos = Math.cos(yaw);
+  const sin = Math.sin(yaw);
+  return new Float32Array([
+    sx * cos, 0, -sx * sin, 0,
+    0, sy, 0, 0,
+    sz * sin, 0, sz * cos, 0,
+    x, y, z, 1
+  ]);
 }
 
 export function perspective(fov, aspect, near, far) {
